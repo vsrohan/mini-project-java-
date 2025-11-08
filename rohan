@@ -1,0 +1,156 @@
+package Task;
+
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.awt.event.*;
+
+public class DailyTaskTracker extends JFrame {
+
+    private JTextField nameField;
+    private JComboBox<String> priorityBox, statusBox;
+    private JTable taskTable;
+    private DefaultTableModel model;
+
+    public DailyTaskTracker() {
+        setTitle("Daily Task Tracker");
+        setSize(650, 400);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setLayout(new BorderLayout(10, 10));
+
+        // Top Panel - Task Input
+        JPanel inputPanel = new JPanel(new GridLayout(2, 4, 10, 10));
+        inputPanel.setBorder(BorderFactory.createTitledBorder("Add New Task"));
+
+        inputPanel.add(new JLabel("Task Name:"));
+        nameField = new JTextField();
+        inputPanel.add(nameField);
+
+        inputPanel.add(new JLabel("Priority:"));
+        priorityBox = new JComboBox<>(new String[]{"High", "Medium", "Low"});
+        inputPanel.add(priorityBox);
+
+        inputPanel.add(new JLabel("Status:"));
+        statusBox = new JComboBox<>(new String[]{"Pending", "In Progress", "Completed"});
+        inputPanel.add(statusBox);
+
+        JButton addButton = new JButton("Add Task");
+        inputPanel.add(addButton);
+
+        add(inputPanel, BorderLayout.NORTH);
+
+        // Table Panel - Display Tasks
+        String[] columns = {"Task Name", "Priority", "Status"};
+        model = new DefaultTableModel(columns, 0);
+        taskTable = new JTable(model);
+        add(new JScrollPane(taskTable), BorderLayout.CENTER);
+
+        // Bottom Panel - Sorting
+        JPanel sortPanel = new JPanel();
+        JButton sortPriorityButton = new JButton("Sort by Priority");
+        JButton sortStatusButton = new JButton("Sort by Status");
+
+        sortPanel.add(sortPriorityButton);
+        sortPanel.add(sortStatusButton);
+        add(sortPanel, BorderLayout.SOUTH);
+
+        // Action Listeners
+        addButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                String name = nameField.getText();
+                String priority = (String) priorityBox.getSelectedItem();
+                String status = (String) statusBox.getSelectedItem();
+
+                if (name.isEmpty()) {
+                    JOptionPane.showMessageDialog(null, "Please enter a task name!");
+                } else {
+                    model.addRow(new Object[]{name, priority, status});
+                    nameField.setText("");
+                }
+            }
+        });
+
+        sortPriorityButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                sortByPriority();
+            }
+        });
+
+        sortStatusButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                sortByStatus();
+            }
+        });
+    }
+
+    // Sort by Priority (High → Medium → Low)
+    private void sortByPriority() {
+        int rowCount = model.getRowCount();
+        for (int i = 0; i < rowCount - 1; i++) {
+            for (int j = i + 1; j < rowCount; j++) {
+                String p1 = model.getValueAt(i, 1).toString();
+                String p2 = model.getValueAt(j, 1).toString();
+                if (getPriorityValue(p1) > getPriorityValue(p2)) {
+                    swapRows(i, j);
+                }
+            }
+        }
+    }
+
+    // Sort by Status (Pending → In Progress → Completed)
+    private void sortByStatus() {
+        int rowCount = model.getRowCount();
+        for (int i = 0; i < rowCount - 1; i++) {
+            for (int j = i + 1; j < rowCount; j++) {
+                String s1 = model.getValueAt(i, 2).toString();
+                String s2 = model.getValueAt(j, 2).toString();
+                if (getStatusValue(s1) > getStatusValue(s2)) {
+                    swapRows(i, j);
+                }
+            }
+        }
+    }
+
+    // Helper Methods
+    private int getPriorityValue(String p) {
+        switch (p.toLowerCase()) {
+            case "high":
+                return 1;
+            case "medium":
+                return 2;
+            case "low":
+                return 3;
+            default:
+                return 4;
+        }
+    }
+
+    private int getStatusValue(String s) {
+        switch (s.toLowerCase()) {
+            case "pending":
+                return 1;
+            case "in progress":
+                return 2;
+            case "completed":
+                return 3;
+            default:
+                return 4;
+        }
+    }
+
+    private void swapRows(int i, int j) {
+        Object[] row1 = {model.getValueAt(i, 0), model.getValueAt(i, 1), model.getValueAt(i, 2)};
+        Object[] row2 = {model.getValueAt(j, 0), model.getValueAt(j, 1), model.getValueAt(j, 2)};
+
+        for (int k = 0; k < 3; k++) {
+            model.setValueAt(row2[k], i, k);
+            model.setValueAt(row1[k], j, k);
+        }
+    }
+
+    // Main Method
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new DailyTaskTracker().setVisible(true));
+    }
+}
